@@ -1,0 +1,58 @@
+
+=====================================
+UltiPrint Firmware for Ultimaker 2
+=====================================
+
+.. contents::
+
+About:
+======
+
+Filename: 8.3 convention
+
+
+This modification of the Ultimaker2 Marlin firmware adds USB SD card storing and USB printing
+of Ultimaker2 "UltiGCode" files.
+
+The usual warning: USE AT YOUR OWN RISK - i am not responsible if your printer
+goes up in flames ...
+
+
+WHY:
+======
+
+Because I want to print directly over USB - and the stock firmware won't let me do this (at
+least not in a suitable way for me).
+
+The Marlin based UM2 Firmware already has the ability to store wnd print GCode files over the 
+USB interface. But this doesn't play nice with the so called "UltiGCode" used by UM2 and CURA.
+This has two reasons:
+
+    1. UltiGCode uses "gcode comments" to store some information. For example it uses a header
+         like the following:
+
+    ::
+
+        ;FLAVOR:UltiGCode
+        ;TIME:31        
+        ;MATERIAL:74        
+        ;MATERIAL2:0         
+
+        ;Layer count: 1
+        ;LAYER:0
+        M107
+        ...
+
+     As we can see, there is some setup code expressed a gcode-comments, to define the used filament for example. 
+
+     Such gcode comments are stripped by the Marlin "get_command()" funktion. On the other hand, tools like "Printrun" also strip 
+     gcode comments before they download/print our gcode to the printer.
+
+     So the first reason why we can't use the USB port of the UM2 for storing and printing is that we can't transfer
+     ALL the required information in a UltiGCode file to the printer.
+
+    2. The UM2 printer normally performs some extra setup steps, contorlled by the GUI code, before printing. The axes and the
+           printbed are homed, material and temperature settings are done and the printer is heated up, for example.
+
+        These steps are also missing if we print directly over USB with the stock firmware (some people try to perform these extra steps by
+        additional gcode in the input).
