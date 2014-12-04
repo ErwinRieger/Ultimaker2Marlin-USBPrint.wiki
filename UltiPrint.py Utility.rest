@@ -1,0 +1,42 @@
+
+
+===============================================
+UltiPrint.py - Simple UltiGCode print utility.
+===============================================
+
+This is a simple python program to store or print UM2 UltiGCode files over USB.
+
+To use this you need a modified UM2 firmware: UltiPrint_
+
+To download the file it uses the **M28 <file>** gcode command, to start the print the gcode
+command **M623 <file>** is sent. Gcode **M29** is used to end the file download.
+
+There is "command-resend" and some error checking, the printer is stopped and reset if a error
+is encountered.
+
+
+Usage
+======
+
+**Ultiprint.py** supports three different modes: **store**, **print** and **reset**.
+
+Use **store** mode to download a file to the SD card of your UM2 printer:
+
+``./ultiprint.py <device> store <file-to-download>``
+
+Use **print** mode to download a file to the SD card of your UM2 printer and print it at the same time:
+
+``./ultiprint.py <device> print <file-to-print>``
+
+With the reset mode you can send some resetting gcodes to your UM2 (home axes, cool down heaters ...). This is 
+not needed, normally. Just in case something goes wrong...
+
+``./ultiprint.py <device> reset``
+
+Examples
+========
+
+...todo...
+
+.. _UltiPrint: 
+
