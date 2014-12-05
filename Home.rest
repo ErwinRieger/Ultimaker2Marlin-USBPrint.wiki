@@ -99,6 +99,13 @@ Many smaller print files are fully downloaded before the printer reaches it read
 Usage
 =====
 
+You have to install the firmware - of course, see Downloads_. And you have to use a program to download the UltiGCode file.
+The download program must keep the (Ulti-) gcode comment lines intact, it must not strip them! The ultiprint.py utility will
+work - and mayby others (please let me know if you find one :-)).
+
+Printrun will not work - it strips comment lines from the gcode stream.
+
+If you want to start the print over USB, you have to send a **M623 <file>** command to the printer, **again ultiprint.py** will do that.
 
 Here are the more technical aspects of the usb print usage, see `ultiprint.py`_ if you just want to try it out.
 
@@ -132,13 +139,13 @@ When printing over USB is started, there will be this "Printing with USB" dialog
 message "Waiting for <file>" and a five seconds countdown.
 Finally the normal UM2 dialogs appear, like "Heating up" and "Printing" and so on. From this point on it is like a normal print from SD card.
 
-DOWNLOADS
+Downloads
 ==========
 
 
-UltiPrint 14.11-RC8-UP1 firmware based on 14.11-RC8 original firmare: ibriger.de...
+Get the UltiPrint firmware .hex file and the ultiprint.py utility from the `GitHub release page`_.
 
-ultiprint.py utility: ibrieger.de...
+Install the firmware .hex file with things like cura, arduino ide, avrdude or any other arduino programmer.
 
 Implementation details
 ===========================
@@ -333,7 +340,13 @@ Several other changes were made that are not directly related to usb printing:
         is the same as:
 
         strchr_pointer
-    * "SD card logging"/M928 code in **loop()** is currently disabled - don't know what it is and if it's needed
+
+    * "SD card logging"/M928 code in **loop()** is currently disabled - don't know what it is and if it's needed.
+    * Get_command() had the following condition to detect a line ending (apart from newline and carriage return):
+
+      ``(serial_char == ':' && comment_mode == false)``
+
+      This was removed too, since don't know what it is and if it's needed.
 
 
 Todo/nice to have
@@ -352,7 +365,7 @@ I have done some work on the MarlinSimulator:
     * Compile and run it under Linux operating system
     * Added a linux 'pseudo terminal' to the serial emulation component. With this we can test serial communication to the running Ultimaker2 simulation by opening /dev/pty/<number>.
 
-The code is ot cleaned up yet and there is not much documentation.
+The code is not cleaned up yet and there is not much documentation.
 
 See here: MarlinSimulator_
 
@@ -369,8 +382,9 @@ erwin.rieger from ibrieger.de
 
 
 
-.. _MarlinSimulator : ./Marlin-Simulator
-.. _ultiprint.py : ./UltiPrint.py-Utility
+.. _MarlinSimulator: ./Marlin-Simulator
+.. _ultiprint.py: ./UltiPrint.py-Utility
+.. _GitHub release page: https://github.com/ErwinRieger/Ultimaker2Marlin-USBPrint/releases
 
 
 
