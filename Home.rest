@@ -369,8 +369,8 @@ erwin.rieger from ibrieger.de
 
 
 
-.. _MarlinSimulator : Marlin-Simulator
-.. _ultiprint.py : UltiPrint.py-Utility
+.. _MarlinSimulator : ./Marlin-Simulator
+.. _ultiprint.py : ./UltiPrint.py-Utility
 
 
 
