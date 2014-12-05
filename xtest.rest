@@ -1,0 +1,23 @@
+
+
+
+.. Note:: bla
+
+.. DANGER:: bla
+
+.. NOTE::
+
+the note
+
+.. NOTE::
+
+    the note
+
+!!! note "Did you know?"
+
+    Here is a first paragraph
+
+    1. first item
+    2. second item
+
+<a href="google.de">threref</a>
