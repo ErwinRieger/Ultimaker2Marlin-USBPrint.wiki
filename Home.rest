@@ -93,7 +93,7 @@ print starts.
 
 Many smaller print files are fully downloaded before the printer reaches it ready state and starts printing.
 
-.. Note:: The "SD buffer" is realized by openeing the printfile in the "O_RDWR" read-and-write mode.
+:Note: The "SD buffer" is realized by openeing the printfile in the "O_RDWR" read-and-write mode.
 
 
 Usage
@@ -132,7 +132,7 @@ The **ultiprint.py** utility cuts this long lines to a lenght of 80 characters.
 UM2 Display
 -------------
 
-.. Note:: The UM2 displays a message "Printing with USB..." while storing a file on the SD card over USB. This is a bit misleading, but that's the way it is, currently. This should be changed to "USB communication activ..." or something
+:Note: The UM2 displays a message "Printing with USB..." while storing a file on the SD card over USB. This is a bit misleading, but that's the way it is, currently. This should be changed to "USB communication activ..." or something
     like that.
 
 When printing over USB is started, there will be this "Printing with USB" dialog, too. After a few seconds a new menu screen apears with the
@@ -176,7 +176,7 @@ The gui is triggered by the new variable **fnAutoPrint**. This string is used to
 The gui code can then do it's additional things like evaluation of the UltiGCode header, material settings, initial movements, heatup
 and so on before the start of the print.
 
-.. Note:: **M23** can't be used here, because it skips this additional steps. Not only it would not give the expected results, it is 
+:Note: **M23** can't be used here, because it skips this additional steps. Not only it would not give the expected results, it is 
     even dangerous.
 
 The order of gcode commands is like this for SD card store:
