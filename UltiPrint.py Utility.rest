@@ -14,10 +14,10 @@ command **M623 <file>** is sent. Gcode **M29** is used to end the file download.
 There is "command-resend" and some error checking, the printer is stopped and reset if a error
 is encountered.
 
-.. Note::
+:Note:
 
-    The destination filename on the SD card in the UM2 is currently hardcoded, it's always:
-    "USB.G". Existing files with this name will be overwritten without a request.
+    The destination filename on the SD card in the UM2 is currently hardcoded, it's always: "USB.G". Existing
+    files with this name will be overwritten without a request.
 
 Usage
 ======
