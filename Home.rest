@@ -100,7 +100,7 @@ Usage
 =====
 
 
-Here are the more technical aspects of the usb print usage, see **ultiprint.py_** if you just want to try it out.
+Here are the more technical aspects of the usb print usage, see `ultiprint.py`_ if you just want to try it out.
 
 8.3 Filename convention
 ----------------------------
