@@ -107,7 +107,8 @@ Printrun will not work - it strips comment lines from the gcode stream.
 
 If you want to start the print over USB, you have to send a **M623 <file>** command to the printer, **again ultiprint.py** will do that.
 
-Here are the more technical aspects of the usb print usage, see `ultiprint.py`_ if you just want to try it out.
+In the following sections there is a more technical description of the usb print usage, see `ultiprint.py`_ if you want to skip this and
+just want to try it out.
 
 8.3 Filename convention
 ----------------------------
@@ -132,12 +133,44 @@ The **ultiprint.py** utility cuts this long lines to a lenght of 80 characters.
 UM2 Display
 -------------
 
-:Note: The UM2 displays a message "Printing with USB..." while storing a file on the SD card over USB. This is a bit misleading, but that's the way it is, currently. This should be changed to "USB communication activ..." or something
+:Note: The UM2 displays a message "Printing with USB..." while storing a file on the SD card over USB. This is a bit misleading, but that's the way it is, currently. This should be changed to "USB communication active..." or something
     like that.
 
 When printing over USB is started, there will be this "Printing with USB" dialog, too. After a few seconds a new menu screen apears with the
 message "Waiting for <file>" and a five seconds countdown.
 Finally the normal UM2 dialogs appear, like "Heating up" and "Printing" and so on. From this point on it is like a normal print from SD card.
+
+Host disconnect and reconnect
+-------------------------------
+
+Of course, you should not disconnect the sending part (ultiprint.py or whatever) or otherwise stop the USB communication while the gcode
+is downloaded. The sending host should not be interrupted or suspended while a download is active.
+
+If a SD store is active when the downlaod process is stopped, then the file will be only partially stored on SD card. That should not be 
+a big problem, but you should not try to print it ;-)
+
+If you stop the download while printing, then the printer will stop the print after it has processed all remaining commands in the
+partially stored file on the SD. This will give you a partial printed object :-(, but the printer should end its printjob in a clean
+and safely manner.
+
+Downloading UltiGCode is always faster than the related printing, so it's safe to disconnect after the download, even while the UM2
+is printing. The relevant point in time is the processing of the "M29" command, see the following log from ultiprint.py:
+
+::
+
+    ...
+    Sending:  N37 M29*44
+    Reply:  closefile(USB.G), opencount:  0
+    Got Required reply:  Done saving file.
+    ...
+
+After that point you can safely disconnect the host program if you want or you can stay connected and monitor the responses from the
+printer.
+
+:Warning:
+
+    You should avoid a USB (re-) connect while the UM2 is printing, this will reset the Arduino Mega, stop it and ruin your print.
+
 
 Downloads
 ==========
