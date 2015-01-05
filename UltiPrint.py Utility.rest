@@ -555,4 +555,14 @@ Preprocess mode:
 
 .. _UltiPrint: .
 
+------------
+
+::
+
+    Copyright (C) 2014 erwin.rieger@ibrieger.de
+
+    $LastChangedDate: 2015-01-05 01:21:28 +0100 (Mo, 05. Jan 2015) $
+    $Rev: 157 $
+
+
 
