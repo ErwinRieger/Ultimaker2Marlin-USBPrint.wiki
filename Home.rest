@@ -58,7 +58,7 @@ This has two reasons:
    As we can see, there is some setup code expressed a gcode-comments, to define the used filament for example. 
 
    Such gcode comments are stripped by the Marlin "get_command()" funktion. On the other hand, tools like "Printrun" also strip 
-   gcode comments before they download/print our gcode to the printer.
+   gcode comments before they upload/print our gcode to the printer.
 
    So the first reason why we can't use the USB port of the UM2 for storing and printing is that we can't transfer
    ALL the required information in a UltiGCode file to the printer.
@@ -79,19 +79,21 @@ This is also needed for the work of the "Path Planner" built into the UM2 Marlin
 In order to ensure this, we use the so called "SD buffer", a file on the SD card of the UM2 that is opened for writing AND reading
 at the same time. This file is used to buffer some amount of gcode data before start printing.
 
-USB download speed is about 5 kb of gcode per second (with the ultiprint.py utility), if the printer is idle or heating up.
+USB upload speed is over 200 gcode commands per second (measured with the ultiprint.py utility), if the printer is idle or heating up.
 
-If the UM2 is printing, then the **loop()** main function syncronizes the download and the processing of the gcode
-commands. First one command is read and stored at the end of the SD file, then one command is read from the SD file and
-printed. This gives us a 1:1 download/printing ratio in this case.
+If the UM2 is printing, the upload rate decreases as there is less cpu power left for serial communication. The upload rate while printing
+depends on how detailed your model is - the more small moves the printerhead has to do the less processing power is left for communication.
+
+In practise, i have seen a drop of the upload rate to around 100 gcodes per second.
 
 That means, it's granted that there are always enough commands to process because the "SD buffer" fills up while the printer is heating up.
-After the print starts, the "SD buffer" maintains its lead, since the number of processed and downloaded commands is the same on average.
+After the print starts, the "SD buffer" maintains its lead, since the number of uploaded commands is always greater as the number of 
+gcodes processed by the printer.
 
-For example: The heating phase on my UM2 is about 200 seconds if it's cold - enough to store about 1Mb of gcode data before the
+For example: The heating phase on my UM2 is about 200 seconds if it's cold - enough to store about 40000 gcodes before the
 print starts.
 
-Many smaller print files are fully downloaded before the printer reaches it ready state and starts printing.
+Many smaller print files are fully uploaded before the printer reaches it ready state and starts printing.
 
 :Note: The "SD buffer" is realized by openeing the printfile in the "O_RDWR" read-and-write mode.
 
@@ -99,9 +101,9 @@ Many smaller print files are fully downloaded before the printer reaches it read
 Usage
 =====
 
-You have to install the firmware - of course, see Downloads_. And you have to use a program to download the UltiGCode file.
-The download program must keep the (Ulti-) gcode comment lines intact, it must not strip them! The ultiprint.py utility will
-work - and mayby others (please let me know if you find one :-)).
+You have to install the firmware - of course, see Downloads. And you have to use a program to upload the UltiGCode file.
+The upload program must keep the (Ulti-) gcode comment lines intact, it must not strip them. The ultiprint.py utility will
+work - and maybe others (please let me know if you find one ;-)).
 
 Printrun will not work - it strips comment lines from the gcode stream.
 
@@ -128,7 +130,7 @@ The cura generated gcode contains a very long comment line (>2000 characters) at
 This is way to long for the UM2 firmware, because the buffer for one command is only 96 characters wide. So this line has to be cut down or removed 
 before dowloading it to the UM2.
 
-The **ultiprint.py** utility cuts this long lines to a lenght of 80 characters.
+The **ultiprint.py** utility removes such long lines from the GCode to be sent to the printer.
 
 UM2 Display
 -------------
@@ -144,16 +146,16 @@ Host disconnect and reconnect
 -------------------------------
 
 Of course, you should not disconnect the sending part (ultiprint.py or whatever) or otherwise stop the USB communication while the gcode
-is downloaded. The sending host should not be interrupted or suspended while a download is active.
+is uploaded. The sending host should not be interrupted or suspended while a upload is active.
 
 If a SD store is active when the downlaod process is stopped, then the file will be only partially stored on SD card. That should not be 
 a big problem, but you should not try to print it ;-)
 
-If you stop the download while printing, then the printer will stop the print after it has processed all remaining commands in the
+If you stop the upload while printing, then the printer will stop the print after it has processed all remaining commands in the
 partially stored file on the SD. This will give you a partial printed object :-(, but the printer should end its printjob in a clean
 and safely manner.
 
-Downloading UltiGCode is always faster than the related printing, so it's safe to disconnect after the download, even while the UM2
+Upload UltiGCode is faster than the related printing process, so you can disconnect after the upload, even while the UM2
 is printing. The relevant point in time is the processing of the "M29" command, see the following log from ultiprint.py:
 
 ::
@@ -171,6 +173,11 @@ printer.
 
     You should avoid a USB (re-) connect while the UM2 is printing, this will reset the Arduino Mega, stop it and ruin your print.
 
+Cura integration
+=================
+
+A cura version that supports this firmware and allows storing and/or printing over USB is in the making, but there is no
+*official release* yet. See `Cura USBPrint`_.
 
 Downloads
 ==========
@@ -358,13 +365,47 @@ There are two reasons for this change (at least):
       storing are separated processes. But if you want to print and store at the same time, then you must separate theese buffers
       also.
 
+Serial command acknowledge
+---------------------------
+
+The previous acknowledge string *ok* was changed to a single ascii ACK byte (0x6). This was done to minimize serial traffic and to
+distinguish the acknowledge of the reception of a serial command from the *ok* acknowledge of the processing of the command.
+
+GCode packing/compression
+--------------------------
+
+A simple GCode compression algorithm is implemented into this firmware. This saves around 50% of upload data, here 
+is a short description of how it works:
+
+    * Only G0, G1 (same as G0), G10 and G11 codes are compressed (at them moment). The vast majority of (Cura-generated)
+      gcode uses theese four commands (for example about 98% for UltimakerRobot_support.gcode). The remaining
+      gcodes are sent as ascii (binary and ascii gcode can be mixed).
+    * Packed command are sent as binary data, this is the format of such a binary command:
+
+        - 1 byte:            command key, 1-9
+        - 1 byte:            'parameter mask', bits: FXYZES00 (2 unused bits)
+        - 2 byte:            F param, short
+        - 4 byte:            X param, float
+        - 4 byte:            Y param, float
+        - 4 byte:            Z param, float
+        - 4 byte:            E param, float
+        - 4 byte:            2 (short) or 4byte (int) line counter, at the end of the command to cut it easy
+        - 1 byte:            checksum
+    * The so far implemented compressed command keys (first byte):
+
+        - G0:  1
+        - G1:  2   # xxx could be compressed as G0, see Marlin_main.cpp
+        - G10: 3
+        - G11: 4
+
 Other changes
 ----------------
 
-Several other changes were made that are not directly related to usb printing:
+Several other changes were made some notable of them are:
 
-    * Disabled the **MSerial.checkRx()** call in the stepper code (don't know if its called ever). Because i think its no a good idea to
-      poll the serial uart while using interrupt mode at the same time.
+    * Disabled the **MSerial.checkRx()** call in the stepper ISR to remove the jitter it introduces. 
+      I think its some sort of hack to prevent the serial fifo from overrunning, but i found it's not really
+      needed (at least for my purposes).
     * Removed some useless pointer arithmetic:
       ::
 
@@ -381,6 +422,7 @@ Several other changes were made that are not directly related to usb printing:
 
       This was removed too, since don't know what it is and if it's needed.
 
+The ultiprint.py utility supports this gcode compression.
 
 Todo/nice to have
 ==================
@@ -407,23 +449,22 @@ See here: MarlinSimulator_
 
 
 
+------------
 
 
-erwin.rieger from ibrieger.de
+::
 
+    Copyright (C) 2014 erwin.rieger@ibrieger.de
 
+    $LastChangedDate: 2015-01-05 01:21:28 +0100 (Mo, 05. Jan 2015) $
+    $Rev: 157 $
 
 
 
 .. _MarlinSimulator: ./Marlin-Simulator
 .. _ultiprint.py: ./UltiPrint.py-Utility
 .. _GitHub release page: https://github.com/ErwinRieger/Ultimaker2Marlin-USBPrint/releases
-
-
-
-
-
-
+.. _Cura USBPrint: https://github.com/ErwinRieger/Cura-USBPrint
 
 
 
