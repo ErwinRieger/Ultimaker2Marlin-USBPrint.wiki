@@ -380,16 +380,16 @@ is a short description of how it works:
     * Only G0, G1 (same as G0), G10 and G11 codes are compressed (at them moment). The vast majority of (Cura-generated)
       gcode uses theese four commands (for example about 98% for UltimakerRobot_support.gcode). The remaining
       gcodes are sent as ascii (binary and ascii gcode can be mixed).
-    * Packed command are sent as binary data, this is the format of such a binary command:
+    * Packed commands are sent as binary data, this is the format of such a binary command:
 
-        - 1 byte:            command key, 1-9
-        - 1 byte:            'parameter mask', bits: FXYZES00 (2 unused bits)
-        - 2 byte:            F param, short
-        - 4 byte:            X param, float
-        - 4 byte:            Y param, float
-        - 4 byte:            Z param, float
-        - 4 byte:            E param, float
-        - 4 byte:            2 (short) or 4byte (int) line counter, at the end of the command to cut it easy
+        - 1 byte:            command key, 0x1...0x9
+        - 1 byte:           'parameter mask', bits: FXYZES00 (2 unused bits), determine the following parameters
+        - 2 bytes:           F param, short
+        - 4 bytes:           X param, float
+        - 4 bytes:           Y param, float
+        - 4 bytes:           Z param, float
+        - 4 bytes:           E param, float
+        - 2/4 bytes:         2 (short) or 4byte (int) line counter, at the end of the command to cut it easy
         - 1 byte:            checksum
     * The so far implemented compressed command keys (first byte):
 
@@ -398,10 +398,12 @@ is a short description of how it works:
         - G10: 3
         - G11: 4
 
+The ultiprint.py utility supports this gcode compression.
+
 Other changes
 ----------------
 
-Several other changes were made some notable of them are:
+Several other changes were made, some notable of them are:
 
     * Disabled the **MSerial.checkRx()** call in the stepper ISR to remove the jitter it introduces. 
       I think its some sort of hack to prevent the serial fifo from overrunning, but i found it's not really
@@ -415,14 +417,12 @@ Several other changes were made some notable of them are:
 
         strchr_pointer
 
-    * "SD card logging"/M928 code in **loop()** is currently disabled - don't know what it is and if it's needed.
+    * "SD card logging"/M928 code in **loop()** is currently disabled - don't know what it is and if it's needed or used.
     * Get_command() had the following condition to detect a line ending (apart from newline and carriage return):
 
       ``(serial_char == ':' && comment_mode == false)``
 
-      This was removed too, since don't know what it is and if it's needed.
-
-The ultiprint.py utility supports this gcode compression.
+      This was removed too, since i also don't know what it is and if it's needed (anymore).
 
 Todo/nice to have
 ==================
@@ -456,8 +456,8 @@ See here: MarlinSimulator_
 
     Copyright (C) 2014 erwin.rieger@ibrieger.de
 
-    $LastChangedDate: 2015-01-05 01:21:28 +0100 (Mo, 05. Jan 2015) $
-    $Rev: 157 $
+    $LastChangedDate: 2015-01-05 01:30:27 +0100 (Mo, 05. Jan 2015) $
+    $Rev: 158 $
 
 
 
